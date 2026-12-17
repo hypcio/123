@@ -1,45 +1,55 @@
-function jsonResponse(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8" }
-  });
-}
+function checkAuth(request, env) {
+  if (!env.LISTS_KV) {
+    return new Response(
+      JSON.stringify({ error: "Brak podpiętej bazy LISTS_KV w ustawieniach Cloudflare Pages" }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
+    );
+  }
+  const expectedPin = String(env.APP_PIN || "1234").trim();
+  const providedPin = String(
+    request.headers.get("X-App-Pin") || request.headers.get("X-Pin") || ""
+  ).trim();
 
-function checkPin(request, env) {
-  const expectedPin = env.APP_PIN || "1234";
-  const providedPin = request.headers.get("X-App-Pin") || "";
-  return providedPin === expectedPin;
+  if (providedPin !== expectedPin) {
+    return new Response(
+      JSON.stringify({ error: "Nieprawidłowy kod PIN" }),
+      { status: 401, headers: { "Content-Type": "application/json" } }
+    );
+  }
+  return null;
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!checkPin(request, env)) {
-    return jsonResponse({ error: "Nieprawidłowy PIN" }, 401);
-  }
-  if (!env.LISTS_KV) {
-    return jsonResponse({ error: "Brak podpiętej bazy LISTS_KV w ustawieniach Cloudflare Pages" }, 500);
-  }
+  const err = checkAuth(request, env);
+  if (err) return err;
 
-  const raw = await env.LISTS_KV.get("state_v1");
-  const items = raw ? JSON.parse(raw) : null;
-  return jsonResponse({ items });
+  const saved = await env.LISTS_KV.get("lists_state");
+  return new Response(saved || "{}", {
+    status: 200,
+    headers: { "Content-Type": "application/json" }
+  });
 }
 
-export async function onRequestPost({ request, env }) {
-  if (!checkPin(request, env)) {
-    return jsonResponse({ error: "Nieprawidłowy PIN" }, 401);
-  }
-  if (!env.LISTS_KV) {
-    return jsonResponse({ error: "Brak podpiętej bazy LISTS_KV w ustawieniach Cloudflare Pages" }, 500);
-  }
+async function handleSave({ request, env }) {
+  const err = checkAuth(request, env);
+  if (err) return err;
 
+  const body = await request.text();
   try {
-    const body = await request.json();
-    if (!Array.isArray(body.items)) {
-      return jsonResponse({ error: "Nieprawidłowy format danych" }, 400);
-    }
-    await env.LISTS_KV.put("state_v1", JSON.stringify(body.items));
-    return jsonResponse({ ok: true });
-  } catch (err) {
-    return jsonResponse({ error: "Błąd zapisu JSON" }, 400);
+    JSON.parse(body);
+  } catch {
+    return new Response(
+      JSON.stringify({ error: "Nieprawidłowy format JSON" }),
+      { status: 400, headers: { "Content-Type": "application/json" } }
+    );
   }
+
+  await env.LISTS_KV.put("lists_state", body);
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: { "Content-Type": "application/json" }
+  });
 }
+
+export const onRequestPost = handleSave;
+export const onRequestPut = handleSave;
