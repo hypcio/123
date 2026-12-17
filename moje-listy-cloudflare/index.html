@@ -99,7 +99,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       background: var(--surface);
       padding: 12px;
       border-radius: 12px;
@@ -134,7 +134,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .tab {
@@ -165,6 +165,28 @@
       color: var(--text-muted);
     }
 
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .summary-bar strong {
+      color: var(--blue-accent);
+    }
+
+    .summary-bar .spent strong {
+      color: var(--green-accent);
+    }
+
     .group {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -183,13 +205,28 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
+    }
+
+    .group-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .group-sum {
+      color: var(--text);
+      font-weight: 600;
     }
 
     .item {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 11px 16px;
+      gap: 10px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
       cursor: pointer;
       transition: background 0.15s;
@@ -227,7 +264,39 @@
       color: #052e16;
     }
 
-    .item-text { flex: 1; font-size: 0.95rem; }
+    .item-text {
+      flex: 1;
+      font-size: 0.95rem;
+      min-width: 0;
+    }
+
+    .price-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .price-input {
+      width: 82px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.88rem;
+      text-align: right;
+    }
+
+    .price-input:focus {
+      outline: none;
+      border-color: var(--blue-accent);
+    }
+
+    .price-unit {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
 
     .delete-btn {
       background: transparent;
@@ -237,6 +306,7 @@
       cursor: pointer;
       padding: 4px 8px;
       border-radius: 6px;
+      flex-shrink: 0;
     }
 
     .delete-btn:hover {
@@ -320,7 +390,7 @@
       <h1>Centrum List — Szwecja, Zakupy i Wędkarstwo</h1>
       <div class="status-bar">
         <span id="syncStatus" class="badge">Łączenie...</span>
-        <button id="resetBtn" class="btn-small" title="Nadpisz bazę nową, wyczyszczoną listą domyślną">Resetuj do domyślnych</button>
+        <button id="resetBtn" class="btn-small" title="Nadpisz bazę nową listą domyślną">Resetuj do domyślnych</button>
       </div>
     </header>
 
@@ -331,6 +401,12 @@
     </div>
 
     <div id="tabs" class="tabs"></div>
+
+    <div class="summary-bar">
+      <div>Suma w zakładce: <strong id="folderTotal">0,00 zł</strong></div>
+      <div class="spent">Kupione (odhaczone): <strong id="folderSpent">0,00 zł</strong></div>
+    </div>
+
     <div id="listContainer"></div>
   </div>
 
@@ -344,40 +420,40 @@
             {
               title: "1. Moduł Priorytetowy (Fundament obiadowy i regeneracyjny)",
               items: [
-                { text: "Soczewica czarna Beluga", checked: false },
-                { text: "Wieprzowina bez konserwantów Krakus", checked: false },
-                { text: "Kiełbasa własnej roboty 15 kg (mięso + uwędzenie)", checked: false },
-                { text: "Domowa kiełbasa wątrobianowa / pasztet w jelitach", checked: false },
-                { text: "Pestki dyni łuskane", checked: false },
-                { text: "Kakao naturalne w proszku", checked: false },
-                { text: "Nasiona łuskane konopi siewnej", checked: false },
-                { text: "Filety śledziowe a'la matjas Seko", checked: false },
-                { text: "Ser mini gouda w bloku", checked: false },
-                { text: "Olej rzepakowy 3 litry", checked: false },
-                { text: "Kefir", checked: false },
-                { text: "Koncentrat pomidorowy", checked: false }
+                { text: "Soczewica czarna Beluga", checked: false, price: "" },
+                { text: "Wieprzowina bez konserwantów Krakus", checked: false, price: "" },
+                { text: "Kiełbasa własnej roboty 15 kg (mięso + uwędzenie)", checked: false, price: "" },
+                { text: "Domowa kiełbasa wątrobianowa / pasztet w jelitach", checked: false, price: "" },
+                { text: "Pestki dyni łuskane", checked: false, price: "" },
+                { text: "Kakao naturalne w proszku", checked: false, price: "" },
+                { text: "Nasiona łuskane konopi siewnej", checked: false, price: "" },
+                { text: "Filety śledziowe a'la matjas Seko", checked: false, price: "" },
+                { text: "Ser mini gouda w bloku", checked: false, price: "" },
+                { text: "Olej rzepakowy 3 litry", checked: false, price: "" },
+                { text: "Kefir", checked: false, price: "" },
+                { text: "Koncentrat pomidorowy", checked: false, price: "" }
               ]
             },
             {
               title: "2. Moduł Uzupełniający (Mikroelementy, przekąski i suplementy)",
               items: [
-                { text: "Słonecznik łuskany", checked: false },
-                { text: "Śliwki suszone", checked: false },
-                { text: "Owoce róży suszone", checked: false },
-                { text: "Monohydrat kreatyny", checked: false },
-                { text: "Makaron durum Riscossa", checked: false }
+                { text: "Słonecznik łuskany", checked: false, price: "" },
+                { text: "Śliwki suszone", checked: false, price: "" },
+                { text: "Owoce róży suszone", checked: false, price: "" },
+                { text: "Monohydrat kreatyny", checked: false, price: "" },
+                { text: "Makaron durum Riscossa", checked: false, price: "" }
               ]
             },
             {
               title: "3. Moduł Warzywny (Lodówka / zamrażarka)",
               items: [
-                { text: "Cebula (do mrożenia)", checked: false },
-                { text: "Marchew świeża (do lodówki)", checked: false },
-                { text: "Pietruszka korzeń (do lodówki)", checked: false },
-                { text: "Papryka (do mrożenia)", checked: false },
-                { text: "Por (do mrożenia)", checked: false },
-                { text: "Natka pietruszki (do mrożenia, 2–3 kg zapakowane próżniowo)", checked: false },
-                { text: "Czosnek", checked: false }
+                { text: "Cebula (do mrożenia)", checked: false, price: "" },
+                { text: "Marchew świeża (do lodówki)", checked: false, price: "" },
+                { text: "Pietruszka korzeń (do lodówki)", checked: false, price: "" },
+                { text: "Papryka (do mrożenia)", checked: false, price: "" },
+                { text: "Por (do mrożenia)", checked: false, price: "" },
+                { text: "Natka pietruszki (do mrożenia, 2–3 kg zapakowane próżniowo)", checked: false, price: "" },
+                { text: "Czosnek", checked: false, price: "" }
               ]
             }
           ]
@@ -389,32 +465,32 @@
             {
               title: "Sprzęt i zakupy różne",
               items: [
-                { text: "Folia do zgrzewarki rozmiar 275x3000mm", checked: false },
-                { text: "Stojak na garnki", checked: false },
-                { text: "Dron DJI Neo 2", checked: false },
-                { text: "Łyżka do zupy", checked: false },
-                { text: "Miarka (domowa / warsztatowa)", checked: false }
+                { text: "Folia do zgrzewarki rozmiar 275x3000mm", checked: false, price: "" },
+                { text: "Stojak na garnki", checked: false, price: "" },
+                { text: "Dron DJI Neo 2", checked: false, price: "" },
+                { text: "Łyżka do zupy", checked: false, price: "" },
+                { text: "Miarka (domowa / warsztatowa)", checked: false, price: "" }
               ]
             },
             {
               title: "Zakupy stacjonarne (pozostałe)",
               items: [
-                { text: "Ziemniaki", checked: false },
-                { text: "Chrzan", checked: false },
-                { text: "Gripex — dwie paczki z Aldi", checked: false },
-                { text: "Ludwik (1 butelka)", checked: false },
-                { text: "Kawa", checked: false },
-                { text: "Herbata", checked: false },
-                { text: "Proszek do zmywarki", checked: false },
-                { text: "Fasola Piękny Jaś", checked: false }
+                { text: "Ziemniaki", checked: false, price: "" },
+                { text: "Chrzan", checked: false, price: "" },
+                { text: "Gripex — dwie paczki z Aldi", checked: false, price: "" },
+                { text: "Ludwik (1 butelka)", checked: false, price: "" },
+                { text: "Kawa", checked: false, price: "" },
+                { text: "Herbata", checked: false, price: "" },
+                { text: "Proszek do zmywarki", checked: false, price: "" },
+                { text: "Fasola Piękny Jaś", checked: false, price: "" }
               ]
             },
             {
               title: "Sprawy do załatwienia",
               items: [
-                { text: "Zatynkować i pomalować ścianę w mieszkaniu", checked: false },
-                { text: "Księgowość i upłynnienie majątku spółki", checked: false },
-                { text: "Iść na kurwy? (zależy od stanu grzyba)", checked: false }
+                { text: "Zatynkować i pomalować ścianę w mieszkaniu", checked: false, price: "" },
+                { text: "Księgowość i upłynnienie majątku spółki", checked: false, price: "" },
+                { text: "Iść na kurwy? (zależy od stanu grzyba)", checked: false, price: "" }
               ]
             }
           ]
@@ -426,55 +502,55 @@
             {
               title: "1. Ponton, bezpieczeństwo i sprzęt wspólny",
               items: [
-                { text: "Ponton Kolibri KM-300 PP (ciemnoszary, pełna składana podłoga drewniana) — 2 750 zł", checked: false },
-                { text: "Koła transportowe BARK (pełne) — 500 zł", checked: false },
-                { text: "Kotwica gumowana John Paddle 5 kg — 109 zł", checked: false },
-                { text: "Lina kotwiczna polipropylenowa 20–30 m (6–8 mm) + solidny karabińczyk", checked: false },
-                { text: "Kamizelka asekuracyjna (Aquarius Wędkarska 50N lub pneumatyczna 150N/165N)", checked: false },
-                { text: "Podbierak Savage Gear Pro Folding Net L lub XL (gumowana siatka)", checked: false },
-                { text: "Pałka wędkarska (kapłan) — Jaxon AJ-PA100 lub mosiężna Mikado AM-3204", checked: false }
+                { text: "Ponton Kolibri KM-300 PP (ciemnoszary, pełna składana podłoga drewniana)", checked: false, price: "2750" },
+                { text: "Koła transportowe BARK (pełne)", checked: false, price: "500" },
+                { text: "Kotwica gumowana John Paddle 5 kg", checked: false, price: "109" },
+                { text: "Lina kotwiczna polipropylenowa 20–30 m (6–8 mm) + solidny karabińczyk", checked: false, price: "" },
+                { text: "Kamizelka asekuracyjna (Aquarius Wędkarska 50N lub pneumatyczna 150N/165N)", checked: false, price: "" },
+                { text: "Podbierak Savage Gear Pro Folding Net L lub XL (gumowana siatka)", checked: false, price: "" },
+                { text: "Pałka wędkarska (kapłan) — Jaxon AJ-PA100 lub mosiężna Mikado AM-3204", checked: false, price: "" }
               ]
             },
             {
               title: "2. Zestaw spinningowy Ultra Light (Okonie)",
               items: [
-                { text: "Wędka Savage Gear SG2 Ultra Light Game 1,98 m, c.w. 1–7 g — 250 zł", checked: false },
-                { text: "Kołowrotek Daiwa Ninja LT 2000 (przedni hamulec) — 210 zł", checked: false },
-                { text: "Plecionka Daiwa J-Braid X8 (żółta/jasna), 0,06–0,08 mm", checked: false },
-                { text: "Przypon Savage Gear 100% Soft Fluorocarbon, 0,18–0,24 mm", checked: false },
-                { text: "Przynęty gumowe: Keitech Easy Shiner 2\" (5 cm) oraz Savage Gear Cannibal 6,8 cm", checked: false },
-                { text: "Główki jigowe 1 g, 2 g, 3 g, 5 g (Mikado Sensual Micro / Mustad Classic Micro, hak #4 lub #2)", checked: false },
-                { text: "Agrafki z krętlikiem (Spinwal rozm. 24, 4 kg lub Mikado Rolling Swivel with Snap rozm. 14/16)", checked: false }
+                { text: "Wędka Savage Gear SG2 Ultra Light Game 1,98 m, c.w. 1–7 g", checked: false, price: "250" },
+                { text: "Kołowrotek Daiwa Ninja LT 2000 (przedni hamulec)", checked: false, price: "210" },
+                { text: "Plecionka Daiwa J-Braid X8 (żółta/jasna), 0,06–0,08 mm", checked: false, price: "" },
+                { text: "Przypon Savage Gear 100% Soft Fluorocarbon, 0,18–0,24 mm", checked: false, price: "" },
+                { text: "Przynęty gumowe: Keitech Easy Shiner 2\" (5 cm) oraz Savage Gear Cannibal 6,8 cm", checked: false, price: "" },
+                { text: "Główki jigowe 1 g, 2 g, 3 g, 5 g (Mikado Sensual Micro / Mustad Classic Micro, hak #4 lub #2)", checked: false, price: "" },
+                { text: "Agrafki z krętlikiem (Spinwal rozm. 24, 4 kg lub Mikado Rolling Swivel with Snap rozm. 14/16)", checked: false, price: "" }
               ]
             },
             {
               title: "3. Narzędzia i akcesoria podstawowe",
               items: [
-                { text: "Szczypce Mikado proste 12 cali (ok. 30 cm — wystarczą też do szczupaków) — 35 zł", checked: false },
-                { text: "Nożyczki wędkarskie ząbkowane do plecionki — 12 zł", checked: false },
-                { text: "Małe pudełko wędkarskie z przegródkami (np. Jaxon lub Plano)", checked: false }
+                { text: "Szczypce Mikado proste 12 cali (ok. 30 cm — wystarczą też do szczupaków)", checked: false, price: "35" },
+                { text: "Nożyczki wędkarskie ząbkowane do plecionki", checked: false, price: "12" },
+                { text: "Małe pudełko wędkarskie z przegródkami (np. Jaxon lub Plano)", checked: false, price: "" }
               ]
             },
             {
               title: "4. Gadżety na ponton",
               items: [
-                { text: "Okulary polaryzacyjne", checked: false },
-                { text: "Torba termiczna z wkładami chłodzącymi lub składane wiaderko EVA", checked: false },
-                { text: "Worek wodoszczelny Dry Bag 10–20 L", checked: false },
-                { text: "Miarka wędkarska zwijana (100–130 cm)", checked: false },
-                { text: "Uchwyt zaciskowy na wędkę (na ławkę pontonu)", checked: false },
-                { text: "Nakładka piankowa na ławkę Kolibri (opcjonalnie z torbą)", checked: false }
+                { text: "Okulary polaryzacyjne", checked: false, price: "" },
+                { text: "Torba termiczna z wkładami chłodzącymi lub składane wiaderko EVA", checked: false, price: "" },
+                { text: "Worek wodoszczelny Dry Bag 10–20 L", checked: false, price: "" },
+                { text: "Miarka wędkarska zwijana (100–130 cm)", checked: false, price: "" },
+                { text: "Uchwyt zaciskowy na wędkę (na ławkę pontonu)", checked: false, price: "" },
+                { text: "Nakładka piankowa na ławkę Kolibri (opcjonalnie z torbą)", checked: false, price: "" }
               ]
             },
             {
               title: "5. Zestaw Heavy (Szczupak i Sandacz — opcjonalnie)",
               items: [
-                { text: "Wędka Savage Gear SG2 Power Game 2,21 m (c.w. 40–80 g lub do 100 g)", checked: false },
-                { text: "Kołowrotek Daiwa Ninja LT 4000-C lub 5000-C", checked: false },
-                { text: "Plecionka Daiwa J-Braid X8 (ciemnozielona), 0,18–0,22 mm", checked: false },
-                { text: "Przypon tytanowy lub gruby Fluorocarbon (min. 0,80 mm)", checked: false },
-                { text: "Przynęty XL: Savage Gear Cannibal 15 cm / Westin BullTeez 18 cm", checked: false },
-                { text: "Zbrojenie Heavy: duże główki jigowe (hak #6/0–#8/0, 10–20 g) + dozbrojki z kotwicą", checked: false }
+                { text: "Wędka Savage Gear SG2 Power Game 2,21 m (c.w. 40–80 g lub do 100 g)", checked: false, price: "" },
+                { text: "Kołowrotek Daiwa Ninja LT 4000-C lub 5000-C", checked: false, price: "" },
+                { text: "Plecionka Daiwa J-Braid X8 (ciemnozielona), 0,18–0,22 mm", checked: false, price: "" },
+                { text: "Przypon tytanowy lub gruby Fluorocarbon (min. 0,80 mm)", checked: false, price: "" },
+                { text: "Przynęty XL: Savage Gear Cannibal 15 cm / Westin BullTeez 18 cm", checked: false, price: "" },
+                { text: "Zbrojenie Heavy: duże główki jigowe (hak #6/0–#8/0, 10–20 g) + dozbrojki z kotwicą", checked: false, price: "" }
               ]
             }
           ]
@@ -485,6 +561,7 @@
     let state = structuredClone(DEFAULT_DATA);
     let activeFolderId = state.folders[0].id;
     let pin = localStorage.getItem("app_pin") || "";
+    let saveTimeout = null;
 
     const pinModal = document.getElementById("pinModal");
     const pinInput = document.getElementById("pinInput");
@@ -497,10 +574,53 @@
     const newItemGroup = document.getElementById("newItemGroup");
     const addItemBtn = document.getElementById("addItemBtn");
     const resetBtn = document.getElementById("resetBtn");
+    const folderTotalEl = document.getElementById("folderTotal");
+    const folderSpentEl = document.getElementById("folderSpent");
 
     function setStatus(text, type = "") {
       syncStatus.textContent = text;
       syncStatus.className = "badge" + (type ? " " + type : "");
+    }
+
+    function parsePrice(val) {
+      if (val === undefined || val === null || val === "") return 0;
+      const num = parseFloat(String(val).replace(",", ".").replace(/\s+/g, ""));
+      return isNaN(num) || num < 0 ? 0 : num;
+    }
+
+    function formatPLN(num) {
+      return num.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " zł";
+    }
+
+    function updateTotals() {
+      const activeFolder = state.folders.find(f => f.id === activeFolderId) || state.folders[0];
+      let total = 0;
+      let spent = 0;
+
+      activeFolder.groups.forEach((group, gIdx) => {
+        let groupSum = 0;
+        group.items.forEach(item => {
+          const p = parsePrice(item.price);
+          groupSum += p;
+          total += p;
+          if (item.checked) spent += p;
+        });
+        const sumEl = document.getElementById(`group-sum-${gIdx}`);
+        if (sumEl) {
+          sumEl.textContent = groupSum > 0 ? formatPLN(groupSum) : "";
+        }
+      });
+
+      folderTotalEl.textContent = formatPLN(total);
+      folderSpentEl.textContent = formatPLN(spent);
+    }
+
+    function scheduleSave() {
+      setStatus("Zapisywanie...");
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        saveState();
+      }, 800);
     }
 
     async function loadState(currentPin) {
@@ -543,6 +663,7 @@
     }
 
     async function saveState() {
+      clearTimeout(saveTimeout);
       setStatus("Zapisywanie...");
       try {
         const res = await fetch("/api/state", {
@@ -562,7 +683,6 @@
     }
 
     function render() {
-      // Zakładki
       tabsEl.innerHTML = "";
       state.folders.forEach(folder => {
         const total = folder.groups.reduce((sum, g) => sum + g.items.length, 0);
@@ -579,7 +699,6 @@
 
       const activeFolder = state.folders.find(f => f.id === activeFolderId) || state.folders[0];
 
-      // Select do dodawania
       newItemGroup.innerHTML = "";
       activeFolder.groups.forEach((g, idx) => {
         const opt = document.createElement("option");
@@ -588,7 +707,6 @@
         newItemGroup.appendChild(opt);
       });
 
-      // Lista grup i pozycji
       listContainer.innerHTML = "";
       activeFolder.groups.forEach((group, gIdx) => {
         const groupEl = document.createElement("div");
@@ -597,7 +715,13 @@
         const doneCount = group.items.filter(i => i.checked).length;
         const header = document.createElement("div");
         header.className = "group-header";
-        header.innerHTML = `<span>${group.title}</span><span>${doneCount}/${group.items.length}</span>`;
+        header.innerHTML = `
+          <span>${group.title}</span>
+          <span class="group-meta">
+            <span class="group-sum" id="group-sum-${gIdx}"></span>
+            <span>${doneCount}/${group.items.length}</span>
+          </span>
+        `;
         groupEl.appendChild(header);
 
         group.items.forEach((item, iIdx) => {
@@ -617,6 +741,30 @@
           text.className = "item-text";
           text.textContent = item.text;
 
+          const priceWrap = document.createElement("div");
+          priceWrap.className = "price-wrap";
+          priceWrap.onclick = (e) => e.stopPropagation();
+
+          const priceInput = document.createElement("input");
+          priceInput.type = "text";
+          priceInput.inputMode = "decimal";
+          priceInput.className = "price-input";
+          priceInput.placeholder = "0";
+          priceInput.value = item.price ?? "";
+          priceInput.title = "Cena zakupu (zł)";
+
+          priceInput.oninput = (e) => {
+            item.price = e.target.value;
+            updateTotals();
+            scheduleSave();
+          };
+
+          const priceUnit = document.createElement("span");
+          priceUnit.className = "price-unit";
+          priceUnit.textContent = "zł";
+
+          priceWrap.append(priceInput, priceUnit);
+
           const del = document.createElement("button");
           del.className = "delete-btn";
           del.textContent = "×";
@@ -628,12 +776,14 @@
             saveState();
           };
 
-          row.append(cb, text, del);
+          row.append(cb, text, priceWrap, del);
           groupEl.appendChild(row);
         });
 
         listContainer.appendChild(groupEl);
       });
+
+      updateTotals();
     }
 
     addItemBtn.onclick = () => {
@@ -641,7 +791,7 @@
       if (!val) return;
       const activeFolder = state.folders.find(f => f.id === activeFolderId);
       const gIdx = parseInt(newItemGroup.value, 10) || 0;
-      activeFolder.groups[gIdx].items.push({ text: val, checked: false });
+      activeFolder.groups[gIdx].items.push({ text: val, checked: false, price: "" });
       newItemInput.value = "";
       render();
       saveState();
@@ -652,7 +802,7 @@
     });
 
     resetBtn.onclick = async () => {
-      if (!confirm("Nadpisać zapisane listy w bazie nową, wyczyszczoną wersją domyślną?")) return;
+      if (!confirm("Nadpisać zapisane listy w bazie nową wersją domyślną?")) return;
       state = structuredClone(DEFAULT_DATA);
       activeFolderId = state.folders[0].id;
       render();
