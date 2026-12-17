@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Centrum List – Szwecja, Zakupy i Wędkarstwo</title>
+  <title>Centrum List — Szwecja, Zakupy i Wędkarstwo</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -24,827 +24,651 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 20px 14px 64px;
+      min-height: 100vh;
+      padding: 16px;
     }
 
-    .container { max-width: 820px; margin: 0 auto; }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
 
-    /* PIN Overlay */
-    .pin-overlay {
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .badge.ok {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+
+    .badge.err {
+      background: #450a0a;
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .btn-small {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .add-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .add-bar input, .add-bar select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+
+    .add-bar input { flex: 1 1 220px; }
+    .add-bar select { flex: 1 1 220px; }
+
+    .add-bar button {
+      background: var(--blue-accent);
+      color: #082f49;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+
+    .add-bar button:hover { opacity: 0.9; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab.active {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--blue-accent);
+    }
+
+    .tab .count {
+      font-size: 0.78rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--text-muted);
+    }
+
+    .group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .group-header {
+      background: var(--surface-2);
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--blue-accent);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .item:last-child { border-bottom: none; }
+    .item:hover { background: var(--surface-hover); }
+
+    .item.checked {
+      background: var(--green-bg);
+    }
+
+    .item.checked .item-text {
+      text-decoration: line-through;
+      color: var(--green-text);
+      opacity: 0.85;
+    }
+
+    .checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .item.checked .checkbox {
+      background: var(--green-accent);
+      border-color: var(--green-accent);
+      color: #052e16;
+    }
+
+    .item-text { flex: 1; font-size: 0.95rem; }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .delete-btn:hover {
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    /* PIN Modal */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.96);
+      background: rgba(15, 23, 42, 0.92);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 1000;
+      z-index: 100;
     }
-    .pin-overlay.hidden { display: none; }
 
-    .pin-card {
-      width: 100%;
-      max-width: 360px;
+    .modal-backdrop.hidden { display: none; }
+
+    .modal {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 380px;
       text-align: center;
     }
-    .pin-card h2 { font-size: 1.25rem; margin-bottom: 6px; }
-    .pin-card p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px; }
-    .pin-card input {
+
+    .modal h2 { margin-bottom: 8px; font-size: 1.3rem; }
+    .modal p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px; }
+
+    .modal input {
       width: 100%;
+      padding: 12px;
+      font-size: 1.2rem;
+      text-align: center;
+      letter-spacing: 0.3em;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      font-size: 1.1rem;
-      text-align: center;
-      letter-spacing: 0.2em;
       margin-bottom: 12px;
     }
-    .pin-card button {
+
+    .modal button {
       width: 100%;
-      background: var(--blue-accent);
-      color: #0f172a;
-      border: none;
-      padding: 11px;
-      border-radius: 10px;
+      padding: 12px;
+      font-size: 1rem;
       font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    .pin-error {
-      color: #fca5a5;
-      font-size: 0.85rem;
-      margin-top: 10px;
-      min-height: 20px;
-    }
-
-    header {
-      margin-bottom: 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 22px;
-    }
-
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    header h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 4px; }
-    header p { color: var(--text-muted); font-size: 0.88rem; }
-
-    .sync-status {
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-    .sync-status.ok { color: var(--green-accent); border-color: var(--green-border); }
-    .sync-status.saving { color: var(--blue-accent); border-color: var(--blue-accent); }
-    .sync-status.err { color: #fca5a5; border-color: var(--danger); }
-
-    .progress-wrap { margin-top: 14px; }
-    .progress-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.86rem;
-      margin-bottom: 6px;
-      color: var(--text-muted);
-    }
-    .progress-header strong { color: var(--green-accent); }
-    .progress-bar {
-      width: 100%;
-      height: 10px;
-      background: var(--bg);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #16a34a, #22c55e);
-      transition: width 0.25s ease;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      transition: all 0.15s ease;
-    }
-    button:hover { background: var(--surface-hover); }
-    button.active {
       background: var(--blue-accent);
-      color: #0f172a;
-      border-color: var(--blue-accent);
-      font-weight: 600;
-    }
-    button.reset-btn { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
-    button.reset-btn:hover { background: rgba(239, 68, 68, 0.15); }
-
-    .add-form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 20px;
-      background: var(--surface);
-      padding: 13px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-    .add-form input, .add-form select {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
+      color: #082f49;
+      border: none;
       border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.9rem;
-      font-family: inherit;
-    }
-    .add-form input { flex: 1 1 220px; }
-    .add-form select { flex: 0 1 230px; }
-    .add-form button {
-      background: var(--green-border);
-      border-color: var(--green-border);
-      color: #fff;
-      font-weight: 600;
-    }
-    .add-form button:hover { background: #15803d; }
-
-    .folder {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 14px;
-      overflow: hidden;
-      transition: border-color 0.2s ease;
-    }
-    .folder.all-done { border-color: var(--green-border); }
-
-    .folder-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px 18px;
-      background: var(--surface);
       cursor: pointer;
-      user-select: none;
-      transition: background-color 0.15s ease;
-    }
-    .folder-header:hover { background: var(--surface-hover); }
-    .folder.all-done .folder-header { background: rgba(5, 46, 22, 0.65); }
-
-    .folder-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
-    .chevron {
-      width: 22px; height: 22px; min-width: 22px;
-      color: var(--text-muted);
-      transition: transform 0.22s ease;
-    }
-    .folder.open .chevron { transform: rotate(90deg); color: var(--blue-accent); }
-    .folder-title-wrap { min-width: 0; }
-    .folder-title { font-size: 1.06rem; font-weight: 700; color: var(--text); }
-    .folder-subtitle { font-size: 0.82rem; color: var(--text-muted); }
-
-    .folder-pill {
-      font-size: 0.82rem; font-weight: 600;
-      padding: 4px 10px; border-radius: 999px;
-      background: var(--bg); border: 1px solid var(--border);
-      color: var(--text-muted); white-space: nowrap;
-    }
-    .folder.all-done .folder-pill {
-      background: rgba(34, 197, 94, 0.18);
-      border-color: var(--green-border);
-      color: var(--green-accent);
     }
 
-    .folder-body {
-      display: none;
-      padding: 14px 16px 18px;
-      border-top: 1px solid var(--border);
-    }
-    .folder.open .folder-body { display: block; }
-
-    .folder-actions { display: flex; justify-content: flex-end; margin-bottom: 10px; }
-    .folder-reset-btn {
-      font-size: 0.78rem; padding: 5px 10px;
-      color: #fca5a5; border-color: rgba(239, 68, 68, 0.3);
-    }
-
-    .section { margin-bottom: 18px; }
-    .section:last-child { margin-bottom: 0; }
-    .section-header {
-      display: flex; justify-content: space-between; align-items: baseline;
-      margin-bottom: 8px; padding: 0 4px;
-    }
-    .section-title { font-size: 0.94rem; font-weight: 700; color: var(--blue-accent); }
-    .section-count { font-size: 0.8rem; color: var(--text-muted); }
-
-    .list { display: flex; flex-direction: column; gap: 7px; }
-    .item {
-      display: flex; align-items: center; gap: 12px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 11px; padding: 11px 14px;
-      cursor: pointer; user-select: none;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-    .item:hover { background: var(--surface-hover); }
-    .item.done { background: var(--green-bg); border-color: var(--green-border); }
-
-    .checkbox {
-      width: 22px; height: 22px; min-width: 22px;
-      border-radius: 6px; border: 2px solid #64748b;
-      display: flex; align-items: center; justify-content: center;
-      transition: all 0.2s ease;
-    }
-    .item.done .checkbox { background: var(--green-accent); border-color: var(--green-accent); }
-    .checkbox svg {
-      width: 14px; height: 14px; stroke: #052e16; stroke-width: 3; fill: none;
-      opacity: 0; transform: scale(0.6); transition: all 0.15s ease;
-    }
-    .item.done .checkbox svg { opacity: 1; transform: scale(1); }
-
-    .item-label { flex: 1; font-size: 0.94rem; transition: color 0.2s ease; }
-    .item.done .item-label {
-      color: var(--green-text);
-      text-decoration: line-through;
-      text-decoration-color: rgba(187, 247, 208, 0.55);
-    }
-
-    .badge {
-      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.04em; padding: 3px 9px; border-radius: 999px;
-      background: rgba(34, 197, 94, 0.18); color: var(--green-accent);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      opacity: 0; transform: translateX(6px); transition: all 0.2s ease;
-      pointer-events: none;
-    }
-    .item.done .badge { opacity: 1; transform: translateX(0); }
-
-    .delete-btn {
-      background: transparent; border: none; color: var(--text-muted);
-      padding: 2px 7px; font-size: 1.05rem; border-radius: 6px;
-    }
-    .delete-btn:hover { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-
-    .empty-msg {
-      text-align: center; padding: 18px; color: var(--text-muted);
-      font-size: 0.88rem; border: 1px dashed var(--border); border-radius: 10px;
+    .modal-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 12px;
+      min-height: 20px;
     }
   </style>
 </head>
 <body>
-  <div class="pin-overlay" id="pin-overlay">
-    <form class="pin-card" id="pin-form">
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal">
       <h2>Dostęp chroniony</h2>
-      <p>Wpisz kod PIN, aby załadować i synchronizować listy.</p>
-      <input type="password" id="pin-input" inputmode="numeric" placeholder="••••" required autofocus />
-      <button type="submit">Wejdź</button>
-      <div class="pin-error" id="pin-error"></div>
-    </form>
+      <p>Wpisz kod PIN, aby załadować i zsynchronizować listy.</p>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="••••" />
+      <button id="pinSubmit">Wejdź</button>
+      <div id="pinError" class="modal-error"></div>
+    </div>
   </div>
 
   <div class="container">
     <header>
-      <div class="header-top">
-        <div>
-          <h1>Centrum List – Szwecja, Zakupy i Wędkarstwo</h1>
-          <p>Synchronizacja w chmurze (Cloudflare KV) między telefonem a komputerem.</p>
-        </div>
-        <span class="sync-status" id="sync-status">Łączenie...</span>
-      </div>
-      <div class="progress-wrap">
-        <div class="progress-header">
-          <span>Łączny postęp wszystkich list</span>
-          <strong id="progress-text">0 / 0 (0%)</strong>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" id="progress-fill"></div>
-        </div>
+      <h1>Centrum List — Szwecja, Zakupy i Wędkarstwo</h1>
+      <div class="status-bar">
+        <span id="syncStatus" class="badge">Łączenie...</span>
+        <button id="resetBtn" class="btn-small" title="Nadpisz bazę nową, wyczyszczoną listą domyślną">Resetuj do domyślnych</button>
       </div>
     </header>
 
-    <div class="controls">
-      <div class="btn-group">
-        <button class="filter-btn active" data-filter="all">Wszystkie</button>
-        <button class="filter-btn" data-filter="todo">Do zrobienia</button>
-        <button class="filter-btn" data-filter="done">Zrobione</button>
-      </div>
-      <div class="btn-group">
-        <button id="refresh-btn">Odśwież</button>
-        <button id="expand-all-btn">Rozwiń</button>
-        <button id="collapse-all-btn">Zwiń</button>
-        <button class="reset-btn" id="reset-btn">Odznacz wszystko</button>
-        <button id="logout-btn" title="Wyloguj">PIN</button>
-      </div>
+    <div class="add-bar">
+      <input id="newItemInput" type="text" placeholder="Dopisz własną pozycję..." />
+      <select id="newItemGroup"></select>
+      <button id="addItemBtn">+ Dodaj</button>
     </div>
 
-    <form class="add-form" id="add-form">
-      <input type="text" id="new-item-input" placeholder="Dopisz własną pozycję..." required />
-      <select id="new-item-folder"></select>
-      <button type="submit">+ Dodaj</button>
-    </form>
-
-    <main id="folders-container"></main>
+    <div id="tabs" class="tabs"></div>
+    <div id="listContainer"></div>
   </div>
 
   <script>
-    const PIN_STORAGE_KEY = "centrum_list_pin_v1";
-    const OPEN_FOLDERS_KEY = "centrum_list_open_folders_v1";
-
-    const FOLDERS = [
-      {
-        id: "zapasy",
-        title: "Lista Zapasów Operacyjnych – Rotacja Szwecja",
-        subtitle: "Fundament obiadowy, suplementy i warzywa",
-        sections: {
-          "z1": "1. Moduł Priorytetowy (Fundament obiadowy i regeneracyjny)",
-          "z2": "2. Moduł Uzupełniający (Mikroelementy, przekąski i suplementy)",
-          "z3": "3. Moduł Warzywny (Witaminy i błonnik – lodówka/zamrażarka)",
-          "z_custom": "Dodane własne"
+    const DEFAULT_DATA = {
+      folders: [
+        {
+          id: "szwecja",
+          name: "Zapasy — Rotacja Szwecja",
+          groups: [
+            {
+              title: "1. Moduł Priorytetowy (Fundament obiadowy i regeneracyjny)",
+              items: [
+                { text: "Soczewica czarna Beluga", checked: false },
+                { text: "Wieprzowina bez konserwantów Krakus", checked: false },
+                { text: "Kiełbasa własnej roboty 15 kg (mięso + uwędzenie)", checked: false },
+                { text: "Domowa kiełbasa wątrobianowa / pasztet w jelitach", checked: false },
+                { text: "Pestki dyni łuskane", checked: false },
+                { text: "Kakao naturalne w proszku", checked: false },
+                { text: "Nasiona łuskane konopi siewnej", checked: false },
+                { text: "Filety śledziowe a'la matjas Seko", checked: false },
+                { text: "Ser mini gouda w bloku", checked: false },
+                { text: "Olej rzepakowy 3 litry", checked: false },
+                { text: "Kefir", checked: false },
+                { text: "Koncentrat pomidorowy", checked: false }
+              ]
+            },
+            {
+              title: "2. Moduł Uzupełniający (Mikroelementy, przekąski i suplementy)",
+              items: [
+                { text: "Słonecznik łuskany", checked: false },
+                { text: "Śliwki suszone", checked: false },
+                { text: "Owoce róży suszone", checked: false },
+                { text: "Monohydrat kreatyny", checked: false },
+                { text: "Makaron durum Riscossa", checked: false }
+              ]
+            },
+            {
+              title: "3. Moduł Warzywny (Lodówka / zamrażarka)",
+              items: [
+                { text: "Cebula (do mrożenia)", checked: false },
+                { text: "Marchew świeża (do lodówki)", checked: false },
+                { text: "Pietruszka korzeń (do lodówki)", checked: false },
+                { text: "Papryka (do mrożenia)", checked: false },
+                { text: "Por (do mrożenia)", checked: false },
+                { text: "Natka pietruszki (do mrożenia, 2–3 kg zapakowane próżniowo)", checked: false },
+                { text: "Czosnek", checked: false }
+              ]
+            }
+          ]
+        },
+        {
+          id: "zakupy",
+          name: "Zakupy i Sprawy (Gru/Sty)",
+          groups: [
+            {
+              title: "Sprzęt i zakupy różne",
+              items: [
+                { text: "Folia do zgrzewarki rozmiar 275x3000mm", checked: false },
+                { text: "Stojak na garnki", checked: false },
+                { text: "Dron DJI Neo 2", checked: false },
+                { text: "Łyżka do zupy", checked: false },
+                { text: "Miarka (domowa / warsztatowa)", checked: false }
+              ]
+            },
+            {
+              title: "Zakupy stacjonarne (pozostałe)",
+              items: [
+                { text: "Ziemniaki", checked: false },
+                { text: "Chrzan", checked: false },
+                { text: "Gripex — dwie paczki z Aldi", checked: false },
+                { text: "Ludwik (1 butelka)", checked: false },
+                { text: "Kawa", checked: false },
+                { text: "Herbata", checked: false },
+                { text: "Proszek do zmywarki", checked: false },
+                { text: "Fasola Piękny Jaś", checked: false }
+              ]
+            },
+            {
+              title: "Sprawy do załatwienia",
+              items: [
+                { text: "Zatynkować i pomalować ścianę w mieszkaniu", checked: false },
+                { text: "Księgowość i upłynnienie majątku spółki", checked: false },
+                { text: "Iść na kurwy? (zależy od stanu grzyba)", checked: false }
+              ]
+            }
+          ]
+        },
+        {
+          id: "wedkarstwo",
+          name: "Wędkarstwo — Szwecja",
+          groups: [
+            {
+              title: "1. Ponton, bezpieczeństwo i sprzęt wspólny",
+              items: [
+                { text: "Ponton Kolibri KM-300 PP (ciemnoszary, pełna składana podłoga drewniana) — 2 750 zł", checked: false },
+                { text: "Koła transportowe BARK (pełne) — 500 zł", checked: false },
+                { text: "Kotwica gumowana John Paddle 5 kg — 109 zł", checked: false },
+                { text: "Lina kotwiczna polipropylenowa 20–30 m (6–8 mm) + solidny karabińczyk", checked: false },
+                { text: "Kamizelka asekuracyjna (Aquarius Wędkarska 50N lub pneumatyczna 150N/165N)", checked: false },
+                { text: "Podbierak Savage Gear Pro Folding Net L lub XL (gumowana siatka)", checked: false },
+                { text: "Pałka wędkarska (kapłan) — Jaxon AJ-PA100 lub mosiężna Mikado AM-3204", checked: false }
+              ]
+            },
+            {
+              title: "2. Zestaw spinningowy Ultra Light (Okonie)",
+              items: [
+                { text: "Wędka Savage Gear SG2 Ultra Light Game 1,98 m, c.w. 1–7 g — 250 zł", checked: false },
+                { text: "Kołowrotek Daiwa Ninja LT 2000 (przedni hamulec) — 210 zł", checked: false },
+                { text: "Plecionka Daiwa J-Braid X8 (żółta/jasna), 0,06–0,08 mm", checked: false },
+                { text: "Przypon Savage Gear 100% Soft Fluorocarbon, 0,18–0,24 mm", checked: false },
+                { text: "Przynęty gumowe: Keitech Easy Shiner 2\" (5 cm) oraz Savage Gear Cannibal 6,8 cm", checked: false },
+                { text: "Główki jigowe 1 g, 2 g, 3 g, 5 g (Mikado Sensual Micro / Mustad Classic Micro, hak #4 lub #2)", checked: false },
+                { text: "Agrafki z krętlikiem (Spinwal rozm. 24, 4 kg lub Mikado Rolling Swivel with Snap rozm. 14/16)", checked: false }
+              ]
+            },
+            {
+              title: "3. Narzędzia i akcesoria podstawowe",
+              items: [
+                { text: "Szczypce Mikado proste 12 cali (ok. 30 cm — wystarczą też do szczupaków) — 35 zł", checked: false },
+                { text: "Nożyczki wędkarskie ząbkowane do plecionki — 12 zł", checked: false },
+                { text: "Małe pudełko wędkarskie z przegródkami (np. Jaxon lub Plano)", checked: false }
+              ]
+            },
+            {
+              title: "4. Gadżety na ponton",
+              items: [
+                { text: "Okulary polaryzacyjne", checked: false },
+                { text: "Torba termiczna z wkładami chłodzącymi lub składane wiaderko EVA", checked: false },
+                { text: "Worek wodoszczelny Dry Bag 10–20 L", checked: false },
+                { text: "Miarka wędkarska zwijana (100–130 cm)", checked: false },
+                { text: "Uchwyt zaciskowy na wędkę (na ławkę pontonu)", checked: false },
+                { text: "Nakładka piankowa na ławkę Kolibri (opcjonalnie z torbą)", checked: false }
+              ]
+            },
+            {
+              title: "5. Zestaw Heavy (Szczupak i Sandacz — opcjonalnie)",
+              items: [
+                { text: "Wędka Savage Gear SG2 Power Game 2,21 m (c.w. 40–80 g lub do 100 g)", checked: false },
+                { text: "Kołowrotek Daiwa Ninja LT 4000-C lub 5000-C", checked: false },
+                { text: "Plecionka Daiwa J-Braid X8 (ciemnozielona), 0,18–0,22 mm", checked: false },
+                { text: "Przypon tytanowy lub gruby Fluorocarbon (min. 0,80 mm)", checked: false },
+                { text: "Przynęty XL: Savage Gear Cannibal 15 cm / Westin BullTeez 18 cm", checked: false },
+                { text: "Zbrojenie Heavy: duże główki jigowe (hak #6/0–#8/0, 10–20 g) + dozbrojki z kotwicą", checked: false }
+              ]
+            }
+          ]
         }
-      },
-      {
-        id: "zakupy",
-        title: "Zakupy i zadania – grudzień / styczeń",
-        subtitle: "Online, sklepy stacjonarne, mrożenie i sprawy do ogarnięcia",
-        sections: {
-          "k1": "Online / różne",
-          "k2": "Sklepy stacjonarne",
-          "k3": "Do mrożenia",
-          "k4": "Do zrobienia",
-          "k_custom": "Dodane własne"
-        }
-      },
-      {
-        id: "wedkarstwo",
-        title: "Kompletna Checklista Wędkarska – Szwecja",
-        subtitle: "Ponton Kolibri KM-300 PP, zestaw Ultra Light, gadżety i opcja Heavy (suma 7 wycenionych: 3 866 zł)",
-        sections: {
-          "w1": "1. Ponton, bezpieczeństwo i sprzęt wspólny",
-          "w2": "2. Zestaw spinningowy Ultra Light (Okonie)",
-          "w3": "3. Narzędzia i akcesoria podstawowe",
-          "w4": "4. Gadżety na ponton (komfort i praktyka na wodzie)",
-          "w5": "5. Zestaw Heavy (Szczupak i Sandacz – opcjonalnie)",
-          "w_custom": "Dodane własne"
-        }
-      }
-    ];
+      ]
+    };
 
-    const DEFAULT_ITEMS = [
-      // === FOLDER 1: ZAPASY ===
-      { id: "z1-1", folder: "zapasy", section: "z1", text: "Soczewica czarna Beluga", done: false },
-      { id: "z1-2", folder: "zapasy", section: "z1", text: "Wieprzowina bez konserwantów Krakus", done: false },
-      { id: "z1-3", folder: "zapasy", section: "z1", text: "Kiełbasa własnej roboty 15 kg", done: false },
-      { id: "z1-4", folder: "zapasy", section: "z1", text: "Domowa kiełbasa wątrobianowa / pasztet w jelitach", done: false },
-      { id: "z1-5", folder: "zapasy", section: "z1", text: "Pestki dyni łuskane", done: false },
-      { id: "z1-6", folder: "zapasy", section: "z1", text: "Kakao naturalne w proszku", done: false },
-      { id: "z1-7", folder: "zapasy", section: "z1", text: "Nasiona łuskane konopi siewnej", done: false },
-      { id: "z1-8", folder: "zapasy", section: "z1", text: "Filety śledziowe a'la matjas Seko", done: false },
-      { id: "z1-9", folder: "zapasy", section: "z1", text: "Ser mini gouda w bloku", done: false },
-      { id: "z1-10", folder: "zapasy", section: "z1", text: "Olej rzepakowy 3 litry", done: false },
-      { id: "z1-11", folder: "zapasy", section: "z1", text: "Kefir", done: false },
-      { id: "z1-12", folder: "zapasy", section: "z1", text: "Koncentrat pomidorowy", done: false },
+    let state = structuredClone(DEFAULT_DATA);
+    let activeFolderId = state.folders[0].id;
+    let pin = localStorage.getItem("app_pin") || "";
 
-      { id: "z2-1", folder: "zapasy", section: "z2", text: "Słonecznik łuskany", done: false },
-      { id: "z2-2", folder: "zapasy", section: "z2", text: "Śliwki suszone", done: false },
-      { id: "z2-3", folder: "zapasy", section: "z2", text: "Owoce róży suszone", done: false },
-      { id: "z2-4", folder: "zapasy", section: "z2", text: "Monohydrat kreatyny", done: false },
-      { id: "z2-5", folder: "zapasy", section: "z2", text: "Makaron durum Riscossa", done: false },
+    const pinModal = document.getElementById("pinModal");
+    const pinInput = document.getElementById("pinInput");
+    const pinSubmit = document.getElementById("pinSubmit");
+    const pinError = document.getElementById("pinError");
+    const syncStatus = document.getElementById("syncStatus");
+    const tabsEl = document.getElementById("tabs");
+    const listContainer = document.getElementById("listContainer");
+    const newItemInput = document.getElementById("newItemInput");
+    const newItemGroup = document.getElementById("newItemGroup");
+    const addItemBtn = document.getElementById("addItemBtn");
+    const resetBtn = document.getElementById("resetBtn");
 
-      { id: "z3-1", folder: "zapasy", section: "z3", text: "Cebula (do mrożenia)", done: false },
-      { id: "z3-2", folder: "zapasy", section: "z3", text: "Marchew świeża (do lodówki)", done: false },
-      { id: "z3-3", folder: "zapasy", section: "z3", text: "Pietruszka korzeń (do lodówki)", done: false },
-      { id: "z3-4", folder: "zapasy", section: "z3", text: "Papryka (do mrożenia)", done: false },
-      { id: "z3-5", folder: "zapasy", section: "z3", text: "Por (do mrożenia)", done: false },
-      { id: "z3-6", folder: "zapasy", section: "z3", text: "Natka pietruszki (do mrożenia, 2-3 kg zapakowane próżniowo)", done: false },
-      { id: "z3-7", folder: "zapasy", section: "z3", text: "Czosnek", done: false },
-
-      // === FOLDER 2: ZAKUPY GRUDZIEŃ / STYCZEŃ ===
-      { id: "k1-1", folder: "zakupy", section: "k1", text: "Folia do zgrzewarki rozmiar 275x3000mm", done: false },
-      { id: "k1-2", folder: "zakupy", section: "k1", text: "Stojak na garnki", done: false },
-      { id: "k1-3", folder: "zakupy", section: "k1", text: "Dron DJI Neo 2", done: false },
-      { id: "k1-4", folder: "zakupy", section: "k1", text: "Łyżka do zupy", done: false },
-      { id: "k1-5", folder: "zakupy", section: "k1", text: "Miarka", done: false },
-
-      { id: "k2-1", folder: "zakupy", section: "k2", text: "Mięso do kiełbasy", done: false },
-      { id: "k2-2", folder: "zakupy", section: "k2", text: "Kefir", done: false },
-      { id: "k2-3", folder: "zakupy", section: "k2", text: "Ziemniaki", done: false },
-      { id: "k2-4", folder: "zakupy", section: "k2", text: "Chrzan", done: false },
-      { id: "k2-5", folder: "zakupy", section: "k2", text: "Gripex – dwie paczki z Aldi", done: false },
-      { id: "k2-6", folder: "zakupy", section: "k2", text: "Ludwik – 1 butelka", done: false },
-      { id: "k2-7", folder: "zakupy", section: "k2", text: "Kawa", done: false },
-      { id: "k2-8", folder: "zakupy", section: "k2", text: "Herbata", done: false },
-      { id: "k2-9", folder: "zakupy", section: "k2", text: "Nasiona konopi indyjskiej", done: false },
-      { id: "k2-10", folder: "zakupy", section: "k2", text: "Olej rzepakowy 3 litry", done: false },
-      { id: "k2-11", folder: "zakupy", section: "k2", text: "Proszek do zmywarki", done: false },
-      { id: "k2-12", folder: "zakupy", section: "k2", text: "Koncentrat pomidorowy", done: false },
-      { id: "k2-13", folder: "zakupy", section: "k2", text: "Fasola piękny jaś", done: false },
-
-      { id: "k3-1", folder: "zakupy", section: "k3", text: "Pory", done: false },
-      { id: "k3-2", folder: "zakupy", section: "k3", text: "Papryka", done: false },
-      { id: "k3-3", folder: "zakupy", section: "k3", text: "Cebula", done: false },
-      { id: "k3-4", folder: "zakupy", section: "k3", text: "Natka pietruszki", done: false },
-
-      { id: "k4-1", folder: "zakupy", section: "k4", text: "Zatynkować i pomalować ścianę w mieszkaniu", done: false },
-      { id: "k4-2", folder: "zakupy", section: "k4", text: "Księgowość i upłynnienie majątku spółki", done: false },
-      { id: "k4-3", folder: "zakupy", section: "k4", text: "Uwędzenie kiełbasy", done: false },
-      { id: "k4-4", folder: "zakupy", section: "k4", text: "Iść na kurwy? (zależy od stanu grzyba)", done: false },
-
-      // === FOLDER 3: WĘDKARSTWO ===
-      { id: "w1-1", folder: "wedkarstwo", section: "w1", text: "Ponton: Kolibri KM-300 PP ciemnoszary z pełną składaną podłogą drewnianą (2 750 zł)", done: false },
-      { id: "w1-2", folder: "wedkarstwo", section: "w1", text: "Koła transportowe: Koła do pontonu BARK pełne (500 zł)", done: false },
-      { id: "w1-3", folder: "wedkarstwo", section: "w1", text: "Kotwica: Kotwica gumowana John Paddle 5 kg (109 zł)", done: false },
-      { id: "w1-4", folder: "wedkarstwo", section: "w1", text: "Lina kotwiczna: Linka polipropylenowa 20-30 m (6-8 mm) + solidny karabińczyk", done: false },
-      { id: "w1-5", folder: "wedkarstwo", section: "w1", text: "Kamizelka asekuracyjna: Aquarius Wędkarska 50N lub pneumatyczna 150N/165N", done: false },
-      { id: "w1-6", folder: "wedkarstwo", section: "w1", text: "Podbierak (wspólny): Savage Gear Pro Folding Net L lub XL (gumowana siatka)", done: false },
-      { id: "w1-7", folder: "wedkarstwo", section: "w1", text: "Pałka wędkarska (kapłan): Jaxon AJ-PA100 lub mosiężna Mikado AM-3204", done: false },
-
-      { id: "w2-1", folder: "wedkarstwo", section: "w2", text: "Wędka: Savage Gear SG2 Ultra Light Game 1,98 m, c.w. 1-7 g (250 zł)", done: false },
-      { id: "w2-2", folder: "wedkarstwo", section: "w2", text: "Kołowrotek: Daiwa Ninja LT 2000 (przedni hamulec) (210 zł)", done: false },
-      { id: "w2-3", folder: "wedkarstwo", section: "w2", text: "Plecionka (główna): Daiwa J-Braid X8 (żółta lub jasna), 0,06-0,08 mm", done: false },
-      { id: "w2-4", folder: "wedkarstwo", section: "w2", text: "Przypon: Savage Gear 100% Soft Fluorocarbon, 0,18-0,24 mm", done: false },
-      { id: "w2-5", folder: "wedkarstwo", section: "w2", text: "Przynęty (gumy): Keitech Easy Shiner 2\" (5 cm) oraz Savage Gear Cannibal 6,8 cm", done: false },
-      { id: "w2-6", folder: "wedkarstwo", section: "w2", text: "Główki jigowe: Mikado Sensual Micro lub Mustad Classic Micro: 1 g, 2 g, 3 g, 5 g (hak #4 lub #2)", done: false },
-      { id: "w2-7", folder: "wedkarstwo", section: "w2", text: "Agrafki z krętlikiem: Spinwal (rozm. 24, 4 kg) lub Mikado Rolling Swivel with Snap (14/16)", done: false },
-
-      { id: "w3-1", folder: "wedkarstwo", section: "w3", text: "Szczypce: Mikado proste 12 cali (35 zł)", done: false },
-      { id: "w3-2", folder: "wedkarstwo", section: "w3", text: "Nożyczki do plecionki: Nożyczki wędkarskie ząbkowane (12 zł)", done: false },
-      { id: "w3-3", folder: "wedkarstwo", section: "w3", text: "Małe pudełko: Pudełko wędkarskie z przegródkami (Jaxon lub Plano)", done: false },
-
-      { id: "w4-1", folder: "wedkarstwo", section: "w4", text: "Okulary polaryzacyjne (zdejmują odblaski, poprawiają widoczność przeszkód)", done: false },
-      { id: "w4-2", folder: "wedkarstwo", section: "w4", text: "Torba termiczna z wkładami chłodzącymi lub składane wiaderko EVA na ryby", done: false },
-      { id: "w4-3", folder: "wedkarstwo", section: "w4", text: "Worek wodoszczelny: Dry Bag 10-20 L (telefon, dokumenty, kluczyki, bluza)", done: false },
-      { id: "w4-4", folder: "wedkarstwo", section: "w4", text: "Miarka wędkarska zwijana 100-130 cm (wymiary ochronne i widełkowe Fiskekort)", done: false },
-      { id: "w4-5", folder: "wedkarstwo", section: "w4", text: "Uchwyt zaciskowy na wędkę (na ławkę pontonu)", done: false },
-      { id: "w4-6", folder: "wedkarstwo", section: "w4", text: "Nakładka na ławkę: Miękka piankowa poduszka Kolibri (opcjonalnie z torbą)", done: false },
-
-      { id: "w5-1", folder: "wedkarstwo", section: "w5", text: "Wędka Heavy: Savage Gear SG2 Power Game 2,21 m (c.w. 40-80 g lub do 100 g)", done: false },
-      { id: "w5-2", folder: "wedkarstwo", section: "w5", text: "Kołowrotek Heavy: Daiwa Ninja LT 4000-C lub 5000-C", done: false },
-      { id: "w5-3", folder: "wedkarstwo", section: "w5", text: "Plecionka (główna): Daiwa J-Braid X8 (ciemnozielona), 0,18-0,22 mm", done: false },
-      { id: "w5-4", folder: "wedkarstwo", section: "w5", text: "Przypon odporny: Gotowy przypon tytanowy lub gruby Fluorocarbon (min. 0,80 mm)", done: false },
-      { id: "w5-5", folder: "wedkarstwo", section: "w5", text: "Przynęty (gumy XL): Savage Gear Cannibal 15 cm / Westin BullTeez 18 cm", done: false },
-      { id: "w5-6", folder: "wedkarstwo", section: "w5", text: "Zbrojenie Heavy: Duże główki jigowe (hak #6/0-#8/0, 10-20 g) + dozbrojki z kotwicą", done: false },
-      { id: "w5-7", folder: "wedkarstwo", section: "w5", text: "Szczypce długie (min. 20-25 cm) do głębokiego odhaczania", done: false }
-    ];
-
-    let items = [];
-    let currentPin = localStorage.getItem(PIN_STORAGE_KEY) || "";
-    let openFolders = loadOpenFolders();
-    let currentFilter = "all";
-
-    function setSyncStatus(text, cls) {
-      const el = document.getElementById("sync-status");
-      el.textContent = text;
-      el.className = "sync-status" + (cls ? " " + cls : "");
+    function setStatus(text, type = "") {
+      syncStatus.textContent = text;
+      syncStatus.className = "badge" + (type ? " " + type : "");
     }
 
-    function loadOpenFolders() {
-      try {
-        const saved = localStorage.getItem(OPEN_FOLDERS_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {}
-      return { zapasy: false, zakupy: false, wedkarstwo: false };
-    }
-
-    function saveOpenFolders() {
-      try { localStorage.setItem(OPEN_FOLDERS_KEY, JSON.stringify(openFolders)); } catch (e) {}
-    }
-
-    function showPinOverlay(errorMsg = "") {
-      document.getElementById("pin-overlay").classList.remove("hidden");
-      document.getElementById("pin-error").textContent = errorMsg;
-      document.getElementById("pin-input").value = "";
-      document.getElementById("pin-input").focus();
-    }
-
-    function hidePinOverlay() {
-      document.getElementById("pin-overlay").classList.add("hidden");
-    }
-
-    async function loadFromCloud(pinToUse) {
-      setSyncStatus("Pobieranie...", "saving");
+    async function loadState(currentPin) {
+      setStatus("Ładowanie...");
       try {
         const res = await fetch("/api/state", {
-          headers: { "X-App-Pin": pinToUse }
+          headers: { "X-App-Pin": currentPin, "X-Pin": currentPin }
         });
-        if (res.status === 401) {
-          localStorage.removeItem(PIN_STORAGE_KEY);
-          currentPin = "";
-          showPinOverlay("Nieprawidłowy kod PIN.");
-          setSyncStatus("Brak dostępu", "err");
+        if (res.status === 401 || res.status === 403) {
+          pinError.textContent = "Nieprawidłowy kod PIN";
+          pinModal.classList.remove("hidden");
+          setStatus("Brak autoryzacji", "err");
           return false;
         }
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || "Błąd serwera");
-        }
         const data = await res.json();
-        currentPin = pinToUse;
-        localStorage.setItem(PIN_STORAGE_KEY, pinToUse);
-        hidePinOverlay();
-
-        if (Array.isArray(data.items) && data.items.length > 0) {
-          items = data.items;
-          setSyncStatus("Zsynchronizowano", "ok");
-        } else {
-          items = DEFAULT_ITEMS.map(i => ({ ...i }));
-          await saveToCloud();
+        if (!res.ok) {
+          pinError.textContent = data.error || "Błąd połączenia z API";
+          pinModal.classList.remove("hidden");
+          setStatus("Błąd API", "err");
+          return false;
         }
+        if (data && data.folders && Array.isArray(data.folders)) {
+          state = data;
+        } else {
+          state = structuredClone(DEFAULT_DATA);
+          await saveState();
+        }
+        localStorage.setItem("app_pin", currentPin);
+        pin = currentPin;
+        pinModal.classList.add("hidden");
+        pinError.textContent = "";
+        setStatus("Zsynchronizowano", "ok");
         render();
         return true;
-      } catch (err) {
-        setSyncStatus("Błąd połączenia", "err");
-        document.getElementById("pin-error").textContent = "Błąd połączenia z API: " + err.message;
+      } catch (e) {
+        pinError.textContent = "Błąd połączenia z serwerem";
+        setStatus("Błąd sieci", "err");
         return false;
       }
     }
 
-    async function saveToCloud() {
-      if (!currentPin) return;
-      setSyncStatus("Zapisywanie...", "saving");
+    async function saveState() {
+      setStatus("Zapisywanie...");
       try {
         const res = await fetch("/api/state", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "X-App-Pin": currentPin
+            "X-App-Pin": pin,
+            "X-Pin": pin
           },
-          body: JSON.stringify({ items })
+          body: JSON.stringify(state)
         });
-        if (res.status === 401) {
-          showPinOverlay("Sesja wygasła lub zmieniono PIN.");
-          return;
-        }
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        setSyncStatus("Zsynchronizowano", "ok");
-      } catch (err) {
-        setSyncStatus("Błąd zapisu!", "err");
+        if (!res.ok) throw new Error();
+        setStatus("Zsynchronizowano", "ok");
+      } catch {
+        setStatus("Błąd zapisu", "err");
       }
-    }
-
-    function initFolderSelect() {
-      const sel = document.getElementById("new-item-folder");
-      sel.innerHTML = "";
-      FOLDERS.forEach(f => {
-        const opt = document.createElement("option");
-        opt.value = f.id;
-        opt.textContent = f.title;
-        sel.appendChild(opt);
-      });
-    }
-
-    function updateProgress() {
-      const total = items.length;
-      const done = items.filter(i => i.done).length;
-      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-      document.getElementById("progress-text").textContent = `${done} / ${total} (${pct}%)`;
-      document.getElementById("progress-fill").style.width = `${pct}%`;
     }
 
     function render() {
-      const container = document.getElementById("folders-container");
-      container.innerHTML = "";
-      updateProgress();
-
-      FOLDERS.forEach(folder => {
-        const folderItems = items.filter(i => i.folder === folder.id);
-        const folderDone = folderItems.filter(i => i.done).length;
-        const folderTotal = folderItems.length;
-        const allDone = folderTotal > 0 && folderDone === folderTotal;
-        const isOpen = !!openFolders[folder.id];
-
-        const folderEl = document.createElement("div");
-        folderEl.className = "folder" + (isOpen ? " open" : "") + (allDone ? " all-done" : "");
-
-        const headerEl = document.createElement("div");
-        headerEl.className = "folder-header";
-        headerEl.innerHTML = `
-          <div class="folder-left">
-            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-            <div class="folder-title-wrap">
-              <div class="folder-title">${folder.title}</div>
-              <div class="folder-subtitle">${folder.subtitle}</div>
-            </div>
-          </div>
-          <span class="folder-pill">${folderDone} / ${folderTotal}</span>
-        `;
-
-        headerEl.addEventListener("click", () => {
-          openFolders[folder.id] = !openFolders[folder.id];
-          saveOpenFolders();
+      // Zakładki
+      tabsEl.innerHTML = "";
+      state.folders.forEach(folder => {
+        const total = folder.groups.reduce((sum, g) => sum + g.items.length, 0);
+        const done = folder.groups.reduce((sum, g) => sum + g.items.filter(i => i.checked).length, 0);
+        const btn = document.createElement("button");
+        btn.className = "tab" + (folder.id === activeFolderId ? " active" : "");
+        btn.innerHTML = `${folder.name} <span class="count">${done}/${total}</span>`;
+        btn.onclick = () => {
+          activeFolderId = folder.id;
           render();
-        });
-        folderEl.appendChild(headerEl);
+        };
+        tabsEl.appendChild(btn);
+      });
 
-        const bodyEl = document.createElement("div");
-        bodyEl.className = "folder-body";
+      const activeFolder = state.folders.find(f => f.id === activeFolderId) || state.folders[0];
 
-        if (folderDone > 0) {
-          const actionsEl = document.createElement("div");
-          actionsEl.className = "folder-actions";
-          const resetFolderBtn = document.createElement("button");
-          resetFolderBtn.className = "folder-reset-btn";
-          resetFolderBtn.textContent = "Odznacz ten folder";
-          resetFolderBtn.addEventListener("click", (e) => {
+      // Select do dodawania
+      newItemGroup.innerHTML = "";
+      activeFolder.groups.forEach((g, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = g.title;
+        newItemGroup.appendChild(opt);
+      });
+
+      // Lista grup i pozycji
+      listContainer.innerHTML = "";
+      activeFolder.groups.forEach((group, gIdx) => {
+        const groupEl = document.createElement("div");
+        groupEl.className = "group";
+
+        const doneCount = group.items.filter(i => i.checked).length;
+        const header = document.createElement("div");
+        header.className = "group-header";
+        header.innerHTML = `<span>${group.title}</span><span>${doneCount}/${group.items.length}</span>`;
+        groupEl.appendChild(header);
+
+        group.items.forEach((item, iIdx) => {
+          const row = document.createElement("div");
+          row.className = "item" + (item.checked ? " checked" : "");
+          row.onclick = () => {
+            item.checked = !item.checked;
+            render();
+            saveState();
+          };
+
+          const cb = document.createElement("div");
+          cb.className = "checkbox";
+          cb.textContent = item.checked ? "✓" : "";
+
+          const text = document.createElement("div");
+          text.className = "item-text";
+          text.textContent = item.text;
+
+          const del = document.createElement("button");
+          del.className = "delete-btn";
+          del.textContent = "×";
+          del.title = "Usuń pozycję";
+          del.onclick = (e) => {
             e.stopPropagation();
-            if (confirm(`Odznaczyć wszystkie pozycje w folderze „${folder.title}”?`)) {
-              items.forEach(i => { if (i.folder === folder.id) i.done = false; });
-              render();
-              saveToCloud();
-            }
-          });
-          actionsEl.appendChild(resetFolderBtn);
-          bodyEl.appendChild(actionsEl);
-        }
+            group.items.splice(iIdx, 1);
+            render();
+            saveState();
+          };
 
-        let visibleInFolder = 0;
-
-        Object.keys(folder.sections).forEach(secKey => {
-          const secItems = folderItems.filter(i => i.section === secKey);
-          const filtered = secItems.filter(i => {
-            if (currentFilter === "todo") return !i.done;
-            if (currentFilter === "done") return i.done;
-            return true;
-          });
-          if (filtered.length === 0) return;
-          visibleInFolder += filtered.length;
-
-          const secDone = secItems.filter(i => i.done).length;
-          const secEl = document.createElement("section");
-          secEl.className = "section";
-          secEl.innerHTML = `
-            <div class="section-header">
-              <div class="section-title">${folder.sections[secKey]}</div>
-              <div class="section-count">${secDone} / ${secItems.length}</div>
-            </div>
-          `;
-
-          const listEl = document.createElement("div");
-          listEl.className = "list";
-
-          filtered.forEach(item => {
-            const row = document.createElement("div");
-            row.className = "item" + (item.done ? " done" : "");
-            row.innerHTML = `
-              <div class="checkbox">
-                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </div>
-              <div class="item-label"></div>
-              <span class="badge">Zrobione</span>
-            `;
-            row.querySelector(".item-label").textContent = item.text;
-
-            if (item.custom) {
-              const delBtn = document.createElement("button");
-              delBtn.className = "delete-btn";
-              delBtn.title = "Usuń pozycję";
-              delBtn.textContent = "×";
-              delBtn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                items = items.filter(x => x.id !== item.id);
-                render();
-                saveToCloud();
-              });
-              row.appendChild(delBtn);
-            }
-
-            row.addEventListener("click", () => {
-              item.done = !item.done;
-              render();
-              saveToCloud();
-            });
-
-            listEl.appendChild(row);
-          });
-
-          secEl.appendChild(listEl);
-          bodyEl.appendChild(secEl);
+          row.append(cb, text, del);
+          groupEl.appendChild(row);
         });
 
-        if (visibleInFolder === 0) {
-          bodyEl.innerHTML += `<div class="empty-msg">Brak pozycji w tym widoku.</div>`;
-        }
-
-        folderEl.appendChild(bodyEl);
-        container.appendChild(folderEl);
+        listContainer.appendChild(groupEl);
       });
     }
 
-    document.getElementById("pin-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = document.getElementById("pin-input").value.trim();
-      if (val) loadFromCloud(val);
-    });
-
-    document.querySelectorAll(".filter-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
-        render();
-      });
-    });
-
-    document.getElementById("refresh-btn").addEventListener("click", () => {
-      if (currentPin) loadFromCloud(currentPin);
-    });
-
-    document.getElementById("expand-all-btn").addEventListener("click", () => {
-      FOLDERS.forEach(f => openFolders[f.id] = true);
-      saveOpenFolders();
+    addItemBtn.onclick = () => {
+      const val = newItemInput.value.trim();
+      if (!val) return;
+      const activeFolder = state.folders.find(f => f.id === activeFolderId);
+      const gIdx = parseInt(newItemGroup.value, 10) || 0;
+      activeFolder.groups[gIdx].items.push({ text: val, checked: false });
+      newItemInput.value = "";
       render();
+      saveState();
+    };
+
+    newItemInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addItemBtn.click();
     });
 
-    document.getElementById("collapse-all-btn").addEventListener("click", () => {
-      FOLDERS.forEach(f => openFolders[f.id] = false);
-      saveOpenFolders();
+    resetBtn.onclick = async () => {
+      if (!confirm("Nadpisać zapisane listy w bazie nową, wyczyszczoną wersją domyślną?")) return;
+      state = structuredClone(DEFAULT_DATA);
+      activeFolderId = state.folders[0].id;
       render();
+      await saveState();
+    };
+
+    pinSubmit.onclick = () => loadState(pinInput.value.trim());
+    pinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") pinSubmit.click();
     });
 
-    document.getElementById("reset-btn").addEventListener("click", () => {
-      if (confirm("Odznaczyć wszystkie pozycje we wszystkich folderach?")) {
-        items.forEach(i => i.done = false);
-        render();
-        saveToCloud();
-      }
-    });
-
-    document.getElementById("logout-btn").addEventListener("click", () => {
-      localStorage.removeItem(PIN_STORAGE_KEY);
-      currentPin = "";
-      showPinOverlay();
-    });
-
-    document.getElementById("add-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = document.getElementById("new-item-input");
-      const folderId = document.getElementById("new-item-folder").value;
-      const text = input.value.trim();
-      if (!text) return;
-
-      const customSectionMap = {
-        zapasy: "z_custom",
-        zakupy: "k_custom",
-        wedkarstwo: "w_custom"
-      };
-
-      items.push({
-        id: "custom-" + Date.now(),
-        folder: folderId,
-        section: customSectionMap[folderId],
-        text,
-        done: false,
-        custom: true
-      });
-      openFolders[folderId] = true;
-      input.value = "";
-      saveOpenFolders();
-      render();
-      saveToCloud();
-    });
-
-    initFolderSelect();
-    if (currentPin) {
-      loadFromCloud(currentPin);
+    if (pin) {
+      loadState(pin);
     } else {
-      showPinOverlay();
+      pinModal.classList.remove("hidden");
+      pinInput.focus();
     }
   </script>
 </body>
